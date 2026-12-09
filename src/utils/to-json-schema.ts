@@ -35,14 +35,23 @@ export function schemaToJsonSchema(
         ctx.jsonSchema.type = 'string'
         ctx.jsonSchema.format = 'date-time'
       }
-      // z.looseObject() emits `additionalProperties: {}`, which some MCP clients refuse.
-      // `true` means the same thing and is understood everywhere.
-      const additional = ctx.jsonSchema.additionalProperties
-      if (typeof additional === 'object' && Object.keys(additional).length === 0) {
-        ctx.jsonSchema.additionalProperties = true
-      }
       // Strip non-standard .meta() keys from JSON Schema output
       for (const key of metaKeysToStrip) delete ctx.jsonSchema[key]
+      // z.looseObject() emits `additionalProperties: {}`, which some MCP clients reject; `true` means the same
+      const { additionalProperties } = ctx.jsonSchema
+      if (
+        typeof additionalProperties === 'object' &&
+        additionalProperties !== null &&
+        Object.keys(additionalProperties).length === 0
+      ) {
+        ctx.jsonSchema.additionalProperties = true
+        // An empty `properties` makes form-based clients (e.g. MCP Inspector) render a form with no fields
+        // instead of a JSON editor
+        const { properties } = ctx.jsonSchema
+        if (typeof properties === 'object' && properties !== null && Object.keys(properties).length === 0) {
+          delete ctx.jsonSchema.properties
+        }
+      }
     },
   })
 
