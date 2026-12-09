@@ -1,3 +1,7 @@
+# Unreleased
+
+- Feature: tickets expose `qrCodeContent`, the value to encode in the ticket QR code. Tickets created after the secure check-in codes release are only checked in with this value, so badge printers and other integrations should encode it instead of `hashid`. For older tickets it equals `hashid`.
+
 # 4.3.0
 
 - Feature: events expose `locale`, `emailSenderName` and `calendarText` (the calendar invite description) on read, create and update. `locale` is one of `en`, `sv`, `da`, `de`, `nb`, `fr`, `ja`. `smsSenderName` is now also returned on read. Reading the sender names and calendar text requires a corresponding API update.
