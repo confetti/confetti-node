@@ -47,9 +47,35 @@ const blockTypes = [
   'link',
   'message-text',
   'message-image',
+  'message-button',
 ] as const
 
 const blockStatuses = ['published', 'preview', 'deleted', 'hidden'] as const
+
+const requiredMessageBlockContent: Partial<Record<(typeof blockTypes)[number], string[]>> = {
+  'message-text': ['html'],
+  'message-button': ['title', 'url'],
+}
+
+// The API drops content fields a block type doesn't know, so a message block with the wrong
+// fields would be saved empty instead of failing.
+function checkMessageBlockContent(
+  block: { type?: (typeof blockTypes)[number]; content?: Record<string, unknown> },
+  ctx: z.RefinementCtx,
+): void {
+  const required = block.type ? requiredMessageBlockContent[block.type] : undefined
+  if (!required || block.content === undefined) return
+  for (const key of required) {
+    const value = block.content[key]
+    if (typeof value !== 'string' || value.trim() === '') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['content', key],
+        message: `${block.type} blocks need content.${key} (fields: ${required.join(', ')})`,
+      })
+    }
+  }
+}
 
 // The API validates content per block type and strips fields that don't apply to it.
 const forTypes = (types: readonly string[], description = ''): string =>
@@ -135,8 +161,13 @@ const blockContentSchema = z
             'countdown',
             'mailinglist',
             'organisation-events',
+            'message-button',
           ]),
         }),
+      url: z
+        .string()
+        .optional()
+        .meta({ description: forTypes(['message-button'], 'Button link. Not ctaUrl.') }),
       html: z
         .string()
         .optional()
@@ -319,40 +350,49 @@ const blockContentSchema = z
       'Fields without Types apply to all block types. On update, send the full object; it replaces the current content.',
   })
 
-export const BlockCreateSchema = z.object({
-  type: z.enum(blockTypes).meta({
-    label: 'Block Type',
-    description: 'Prefer standard types; custom (raw HTML) is a last resort.',
-  }),
-  status: z.enum(blockStatuses).meta({ label: 'Status', description: 'Block visibility status.' }),
-  order: z.number().optional().meta({ label: 'Order' }),
-  content: blockContentSchema,
-  blockLinkId: z.number().nullish().meta({
-    label: 'Linked block',
-    description:
-      'Types: link. ID of the block to show, from this workspace or its events (see get_event with pages.blocks). null removes the link.',
-  }),
-  pageId: z.number().optional().meta({ label: 'Page Id' }),
-  eventId: z.number().optional().meta({ label: 'Event Id' }),
-  workspaceId: z.number().optional().meta({ label: 'Workspace Id' }),
-  categoryIds: z.array(z.number()).optional().meta({ label: 'Categories' }),
-})
+export const BlockCreateSchema = z
+  .object({
+    type: z.enum(blockTypes).meta({
+      label: 'Block Type',
+      description: 'Prefer standard types; custom (raw HTML) is a last resort.',
+    }),
+    status: z.enum(blockStatuses).meta({ label: 'Status', description: 'Block visibility status.' }),
+    order: z.number().optional().meta({ label: 'Order' }),
+    content: blockContentSchema,
+    blockLinkId: z.number().nullish().meta({
+      label: 'Linked block',
+      description:
+        'Types: link. ID of the block to show, from this workspace or its events (see get_event with pages.blocks). null removes the link.',
+    }),
+    pageId: z.number().optional().meta({ label: 'Page Id' }),
+    messageId: z.number().optional().meta({
+      label: 'Message Id',
+      description:
+        'Workspace message the block belongs to, shown below the body in order. Use the message-text, message-image and message-button types and set workspaceId too. A message-image block needs an image attached with create_image (blockId and workspaceId), or it is removed when the message is saved in the dashboard. Event messages do not support blocks.',
+    }),
+    eventId: z.number().optional().meta({ label: 'Event Id' }),
+    workspaceId: z.number().optional().meta({ label: 'Workspace Id' }),
+    categoryIds: z.array(z.number()).optional().meta({ label: 'Categories' }),
+  })
+  .superRefine(checkMessageBlockContent)
 
-export const BlockUpdateSchema = z.object({
-  type: z.enum(blockTypes).optional().meta({
-    label: 'Block Type',
-    description: 'Prefer standard types; custom (raw HTML) is a last resort.',
-  }),
-  status: z.enum(blockStatuses).optional().meta({ label: 'Status', description: 'Block visibility status.' }),
-  order: z.number().optional().meta({ label: 'Order' }),
-  content: blockContentSchema,
-  blockLinkId: z.number().nullish().meta({
-    label: 'Linked block',
-    description:
-      'Types: link. ID of the block to show, from this workspace or its events (see get_event with pages.blocks). null removes the link.',
-  }),
-  categoryIds: z.array(z.number()).optional().meta({ label: 'Categories' }),
-})
+export const BlockUpdateSchema = z
+  .object({
+    type: z.enum(blockTypes).optional().meta({
+      label: 'Block Type',
+      description: 'Prefer standard types; custom (raw HTML) is a last resort.',
+    }),
+    status: z.enum(blockStatuses).optional().meta({ label: 'Status', description: 'Block visibility status.' }),
+    order: z.number().optional().meta({ label: 'Order' }),
+    content: blockContentSchema,
+    blockLinkId: z.number().nullish().meta({
+      label: 'Linked block',
+      description:
+        'Types: link. ID of the block to show, from this workspace or its events (see get_event with pages.blocks). null removes the link.',
+    }),
+    categoryIds: z.array(z.number()).optional().meta({ label: 'Categories' }),
+  })
+  .superRefine(checkMessageBlockContent)
 
 const blocksFindAllSchema = {
   filter: z

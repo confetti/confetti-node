@@ -1,3 +1,8 @@
+# Unreleased
+
+- Feature: new `message` model with `messages.findAll/find/create/update/delete` for email and SMS messages. Messages created or changed through the API stay drafts; sending is done from the dashboard. Set `isTemplate` and `content.standardOverload` to replace a standard email such as the welcome or ticket email.
+- Feature: `blocks.create` accepts `messageId`, and the `message-button` block type is added, for building the body of a workspace message. `message-text` blocks need `content.html` and `message-button` blocks need `content.title` and `content.url`; other content is rejected instead of being saved empty.
+
 # 4.3.0
 
 - Feature: events expose `locale`, `emailSenderName` and `calendarText` (the calendar invite description) on read, create and update. `locale` is one of `en`, `sv`, `da`, `de`, `nb`, `fr`, `ja`. `smsSenderName` is now also returned on read. Reading the sender names and calendar text requires a corresponding API update.
