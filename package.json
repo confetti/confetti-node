@@ -1,6 +1,6 @@
 {
   "name": "confetti",
-  "version": "4.2.1",
+  "version": "4.3.0",
   "description": "A Node wrapper for the Confetti API.",
   "type": "module",
   "exports": {
@@ -64,7 +64,7 @@
     "prettier": "3.6.2",
     "sinon": "21.0.0",
     "ts-node": "10.9.2",
-    "tsx": "4.6.0",
+    "tsx": "4.23.12",
     "typescript": "5.9.3"
   },
   "dependencies": {
