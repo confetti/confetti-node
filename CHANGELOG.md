@@ -1,3 +1,7 @@
+# Unreleased
+
+- Security: update `zod` to 4.6.7 ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), memory exhaustion when validating oversized constrained collections) and `qs` to 6.17.1 (several denial-of-service fixes in `parse` and `stringify`).
+
 # 4.3.0
 
 - Feature: events expose `locale`, `emailSenderName` and `calendarText` (the calendar invite description) on read, create and update. `locale` is one of `en`, `sv`, `da`, `de`, `nb`, `fr`, `ja`. `smsSenderName` is now also returned on read. Reading the sender names and calendar text requires a corresponding API update.
