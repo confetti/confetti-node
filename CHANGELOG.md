@@ -1,3 +1,7 @@
+# Unreleased
+
+- Feature: organiser `settings` now accepts `socialMediaButtons` (same shape as speakers: `type`, `url`, optional `title` and `order`), replacing the plain `twitter` and `instagram` handles on the event site.
+
 # 4.3.0
 
 - Feature: events expose `locale`, `emailSenderName` and `calendarText` (the calendar invite description) on read, create and update. `locale` is one of `en`, `sv`, `da`, `de`, `nb`, `fr`, `ja`. `smsSenderName` is now also returned on read. Reading the sender names and calendar text requires a corresponding API update.
