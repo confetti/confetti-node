@@ -1,6 +1,6 @@
 {
   "name": "confetti",
-  "version": "4.2.1",
+  "version": "4.3.0",
   "description": "A Node wrapper for the Confetti API.",
   "type": "module",
   "exports": {
