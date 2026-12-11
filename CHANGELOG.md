@@ -1,3 +1,7 @@
+# Unreleased
+
+- Breaking: Node.js 20 is no longer supported (it is end-of-life). The package now requires Node.js `^22.12.0 || >=24.0.0`.
+
 # 4.3.0
 
 - Feature: events expose `locale`, `emailSenderName` and `calendarText` (the calendar invite description) on read, create and update. `locale` is one of `en`, `sv`, `da`, `de`, `nb`, `fr`, `ja`. `smsSenderName` is now also returned on read. Reading the sender names and calendar text requires a corresponding API update.
