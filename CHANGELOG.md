@@ -1,4 +1,4 @@
-# Unreleased
+# 5.0.0
 
 - Security: update `zod` to 4.6.7 ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), memory exhaustion when validating oversized constrained collections) and `qs` to 6.17.1 (several denial-of-service fixes in `parse` and `stringify`).
 - Breaking: Node.js 20 is no longer supported (it is end-of-life). The package now requires Node.js `^22.12.0 || >=24.0.0`.
